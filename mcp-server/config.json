@@ -1,0 +1,7 @@
+{
+  "api_base_url": "http://207.232.45.216/csp/ser/endpoint/srv",
+  "company": "20",
+  "api_key": "demo-token",
+  "timeout": 30,
+  "retry_attempts": 3
+}
