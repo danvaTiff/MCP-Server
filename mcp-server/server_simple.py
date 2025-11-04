@@ -49,91 +49,46 @@ class BrimagMCPServer:
         return [
             {
                 "name": "get_customer",
-                "description": "Get customer information by phone number, including their address and products",
+                "description": "Step 1 – Retrieve customer profile by phone number, including their registered products and IDs.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
-                        "phone": {
-                            "type": "string",
-                            "description": "Customer phone number"
-                        },
-                        "company": {
-                            "type": "string",
-                            "description": "Company code (default: 20)",
-                            "default": "20"
-                        }
+                        "phone": {"type": "string", "description": "Customer phone number"},
+                        "company": {"type": "string", "description": "Company code (default: 20)", "default": "20"}
                     },
                     "required": ["phone"]
                 }
             },
             {
                 "name": "get_schedules",
-                "description": "Get available time slots for scheduling a service call",
+                "description": "Step 2 – Retrieve available service appointment slots for a customer's specific product, based on product type and ID.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
-                        "customer_id": {
-                            "type": "string",
-                            "description": "Customer ID"
-                        },
-                        "product_id": {
-                            "type": "string",
-                            "description": "Product ID"
-                        },
-                        "product_type": {
-                            "type": "string",
-                            "description": "Product type code"
-                        },
-                        "company": {
-                            "type": "string",
-                            "description": "Company code (default: 20)",
-                            "default": "20"
-                        }
+                        "customer_id": {"type": "string", "description": "Customer ID"},
+                        "product_id": {"type": "string", "description": "Product ID"},
+                        "product_type": {"type": "string", "description": "Product type code"},
+                        "company": {"type": "string", "description": "Company code (default: 20)", "default": "20"}
                     },
                     "required": ["customer_id", "product_id", "product_type"]
                 }
             },
             {
                 "name": "create_service_call",
-                "description": "Create a new service call appointment",
+                "description": "Step 3 – Create a new service call using the selected customer, product, and chosen appointment slot.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
-                        "customer_id": {
-                            "type": "string",
-                            "description": "Customer ID"
-                        },
-                        "product_id": {
-                            "type": "string",
-                            "description": "Product ID"
-                        },
-                        "product_desc": {
-                            "type": "string",
-                            "description": "Product description"
-                        },
-                        "product_type": {
-                            "type": "string",
-                            "description": "Product type code"
-                        },
-                        "date": {
-                            "type": "string",
-                            "description": "Service date in DD/MM/YYYY format"
-                        },
-                        "time_code": {
-                            "type": "integer",
-                            "description": "Time slot code"
-                        },
-                        "description": {
-                            "type": "string",
-                            "description": "Service call description/issue"
-                        },
-                        "stp": {
-                            "type": "integer",
-                            "description": "STP code (default: 100)",
-                            "default": 100
-                        }
+                        "customer_id": {"type": "string", "description": "Customer ID"},
+                        "product_id": {"type": "string", "description": "Product ID"},
+                        "product_desc": {"type": "string", "description": "Product description"},
+                        "product_type": {"type": "string", "description": "Product type code"},
+                        "date": {"type": "string", "description": "Service date in DD/MM/YYYY format"},
+                        "time_code": {"type": "integer", "description": "Time slot code"},
+                        "description": {"type": "string", "description": "Service call description/issue"},
+                        "stp": {"type": "integer", "description": "STP code (default: 100)", "default": 100}
                     },
-                    "required": ["customer_id", "product_id", "product_desc", "product_type", "date", "time_code", "description"]
+                    "required": ["customer_id", "product_id", "product_desc", "product_type", "date", "time_code","description"]
                 }
             }
         ]
@@ -192,10 +147,7 @@ class BrimagMCPServer:
 
     async def get_customer(self, phone: str, company: str = "20") -> str:
         """Get customer information by phone number"""
-        json_data = {
-            "Company": company,
-            "Phone": phone
-        }
+        json_data = {"Company": company,"Phone": phone}
 
         data = await self._make_request("GetCustomer", method="POST", json_data=json_data)
 
@@ -222,12 +174,9 @@ class BrimagMCPServer:
         apartment = customer_data.get('Appartment', '')
 
         result += f"{street} {num}"
-        if entrance:
-            result += f", Entrance {entrance}"
-        if floor:
-            result += f", Floor {floor}"
-        if apartment:
-            result += f", Apt {apartment}"
+        if entrance: result += f", Entrance {entrance}"
+        if floor: result += f", Floor {floor}"
+        if apartment: result += f", Apt {apartment}"
         result += f"\n{city}\n"
 
         products = data.get("Products", [])
@@ -268,17 +217,7 @@ Would you like to search for a specific customer by phone number?"""
         For production, we need to get customer info first or pass it through.
         """
         # For now, create minimal CustomerData structure
-        json_data = {
-            "Company": company,
-            "CustomerData": {
-                "Customer": int(customer_id)
-            },
-            "ProductData": {
-                "Product": product_id
-            },
-            "Stp": 100,
-            "Tln": ""
-        }
+        json_data = {"Company": company,"CustomerData": {"Customer": int(customer_id)},"ProductData": {"Product": product_id},"Stp": 100,"Tln": ""}
 
         data = await self._make_request("GetSchedules", method="POST", json_data=json_data)
 
@@ -328,18 +267,9 @@ Would you like to search for a specific customer by phone number?"""
                                  description: str, stp: int = 100) -> str:
         """Create a new service call"""
         json_data = {
-            "customer_data": {
-                "Customer": int(customer_id)
-            },
-            "product": {
-                "Product": product_id,
-                "ProductDesc": product_desc,
-                "ProductType": product_type
-            },
-            "schedule_slot": {
-                "Date": date,
-                "TimeCode": time_code
-            },
+            "customer_data": {"Customer": int(customer_id)},
+            "product": {"Product": product_id,"ProductDesc": product_desc,"ProductType": product_type},
+            "schedule_slot": {"Date": date,"TimeCode": time_code},
             "description": description,
             "stp": stp,
             "tln": ""
@@ -398,60 +328,27 @@ Would you like to search for a specific customer by phone number?"""
             return {
                 "jsonrpc": "2.0",
                 "id": request_id,
-                "result": {
-                    "protocolVersion": "2024-11-05",
-                    "capabilities": {
-                        "tools": {}
-                    },
-                    "serverInfo": {
-                        "name": "brimag-mcp",
-                        "version": "1.0.0"
-                    }
+                "result": {"protocolVersion": "2024-11-05","capabilities": {"tools": {}},
+                    "serverInfo": {"name": "brimag-mcp","version": "1.0.0"}
                 }
             }
         elif method == "notifications/initialized":
             # Initialization complete notification (no response needed for notifications)
             return None
         elif method == "tools/list":
-            return {
-                "jsonrpc": "2.0",
-                "id": request_id,
-                "result": {
-                    "tools": self.tools
-                }
-            }
+            return {"jsonrpc": "2.0","id": request_id,"result": {"tools": self.tools}}
+
         elif method == "tools/call":
             tool_name = params.get("name")
             arguments = params.get("arguments", {})
             result = await self.call_tool(tool_name, arguments)
-            return {
-                "jsonrpc": "2.0",
-                "id": request_id,
-                "result": {
-                    "content": [
-                        {
-                            "type": "text",
-                            "text": result
-                        }
-                    ]
-                }
-            }
+            return {"jsonrpc": "2.0","id": request_id,"result": {"content": [{"type": "text","text": result}]}}
+
         elif method == "ping":
             # Health check
-            return {
-                "jsonrpc": "2.0",
-                "id": request_id,
-                "result": {}
-            }
+            return {"jsonrpc": "2.0","id": request_id,"result": {}}
         else:
-            return {
-                "jsonrpc": "2.0",
-                "id": request_id,
-                "error": {
-                    "code": -32601,
-                    "message": f"Method not found: {method}"
-                }
-            }
+            return {"jsonrpc": "2.0","id": request_id,"error": {"code": -32601,"message": f"Method not found: {method}"}}
 
     async def run_stdio(self):
         """Run server with stdio transport"""
@@ -473,14 +370,7 @@ Would you like to search for a specific customer by phone number?"""
 
             except json.JSONDecodeError as e:
                 logger.error(f"Invalid JSON: {e}")
-                error_response = {
-                    "jsonrpc": "2.0",
-                    "id": None,
-                    "error": {
-                        "code": -32700,
-                        "message": "Parse error"
-                    }
-                }
+                error_response = {"jsonrpc": "2.0","id": None,"error": {"code": -32700,"message": "Parse error"}}
                 print(json.dumps(error_response))
                 sys.stdout.flush()
             except Exception as e:
