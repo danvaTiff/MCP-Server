@@ -38,12 +38,12 @@ def get_config(key, default="not set"):
     env_value = os.getenv(key.upper())
     if env_value:
         return env_value
-    
+
     # Then check config.json (lowercase)
     config_value = CONFIG.get(key.lower())
     if config_value:
         return config_value
-    
+
     return default
 
 # Initialize MCP server (lazy load)
@@ -63,20 +63,10 @@ def get_mcp_server():
     return mcp_server
 
 # Initialize FastAPI app
-app = FastAPI(
-    title="Brimag MCP HTTP API",
-    description="HTTP API for Brimag MCP Server - Test the Brimag API",
-    version="1.0.0"
-)
+app = FastAPI(title="Brimag MCP HTTP API",description="HTTP API for Brimag MCP Server - Test the Brimag API",version="1.0.0")
 
 # Add CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_credentials=True,allow_methods=["*"],allow_headers=["*"],)
 
 # Request models
 class AppointmentListRequest(BaseModel):
@@ -190,10 +180,7 @@ async def mcp_endpoint(request: Request):
                     responses.append({
                         "jsonrpc": "2.0",
                         "id": req.get("id") if isinstance(req, dict) else None,
-                        "error": {
-                            "code": -32603,
-                            "message": f"Internal error: {str(e)}"
-                        }
+                        "error": {"code": -32603,"message": f"Internal error: {str(e)}"}
                     })
             logger.info(f"MCP batch response: {json.dumps(responses, indent=2)}")
             return responses
@@ -209,11 +196,7 @@ async def mcp_endpoint(request: Request):
         return {
             "jsonrpc": "2.0",
             "id": body.get("id") if body and isinstance(body, dict) else None,
-            "error": {
-                "code": -32603,
-                "message": f"Internal error: {str(e)}"
-            }
-        }
+            "error": {"code": -32603,"message": f"Internal error: {str(e)}"}}
 
 # Tool call endpoint for wrapper integration
 class ToolCallRequest(BaseModel):
@@ -312,9 +295,4 @@ async def shutdown_event():
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "8080"))
-    uvicorn.run(
-        app,
-        host="0.0.0.0",
-        port=port,
-        log_level="info"
-    )
+    uvicorn.run(app,host="0.0.0.0",port=port,log_level="info")
